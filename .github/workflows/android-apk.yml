@@ -38,8 +38,17 @@ jobs:
           sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' "$W/index.html"
           grep -q 'src="three.min.js"' "$W/index.html"
 
+      - name: Write the signing key from GitHub Secrets
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "::error::Missing ANDROID_KEYSTORE_B64 secret (Settings > Secrets and variables > Actions)"; exit 1; fi
+          echo "$KS_B64" | base64 -d > android/app/release.keystore
+
       - name: Build the APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: gradle assembleRelease --no-daemon
 
       - run: cp android/app/build/outputs/apk/release/app-release.apk English-Island.apk

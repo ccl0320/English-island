@@ -1,1 +1,5 @@
 __pycache__/
+
+# Android signing keys live in GitHub Secrets, never in the repo
+*.keystore
+*.jks

@@ -16,14 +16,15 @@ android {
         versionName "1.0.${runNumber}"
     }
 
-    // A fixed key (not secret, classroom use) so each new APK installs over the old one
-    // and keeps the child's progress.
+    // A fixed key so each new APK installs over the old one and keeps the child's progress.
+    // The key is kept in GitHub Secrets (ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD);
+    // the workflow writes it to release.keystore before building. It never goes in the repo.
     signingConfigs {
         classroom {
-            storeFile file('classroom.keystore')
-            storePassword 'android'
+            storeFile file('release.keystore')
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
             keyAlias 'classroom'
-            keyPassword 'android'
+            keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
         }
     }
 
